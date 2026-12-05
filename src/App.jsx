@@ -126,7 +126,7 @@ function SearchBar({ submittedSearch, onSearch }) {
 }
 
 
-function AddBook({ onAddBook }) {
+function AddBook({ onAddBook, onReset }) {
   const [title, setTitle] = useState('');
   const [author, setAuthor] = useState('');
    const [time, setTime] = useState('');
@@ -187,7 +187,7 @@ function AddBook({ onAddBook }) {
       />
       <input
       type="number"
-      placeholder="Time"
+      placeholder="Time (Mins)"
       value={time}
       onChange={(e) => {
         setTime(e.target.value);
@@ -214,6 +214,7 @@ function AddBook({ onAddBook }) {
         }}
       />
       <button type="submit">Add New Book</button>
+      <button type="button" onClick={onReset}>Refresh Books</button>
       {error && <p style={{ color: 'red' }}>Error adding a new book!</p>}
     </form>
   );
@@ -447,7 +448,7 @@ function Books ({
       </label>
 
       <h1 tabIndex={-1}>My Books: </h1>
-      <AddBook onAddBook={onAddBook} />
+      <AddBook onAddBook={onAddBook} onReset={onResetBooks} />
 
       {visibleBooks.length === 0 ? (
         <EmptyBooks
