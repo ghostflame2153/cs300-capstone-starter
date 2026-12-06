@@ -54,6 +54,11 @@ function SearchBar({ submittedSearch: propSearch, onSearch }) {
   const { pathname } = useLocation();
   const [search, setSearch] = useState(submittedSearch);
 
+  useEffect(() => {
+    setSearch(submittedSearch);
+  }, [submittedSearch]);
+
+  
   function applySearch(query, type) {
     if (onSearch) {
       onSearch(query, type);
