@@ -702,7 +702,7 @@ function Books ({
           setHideRead(false);
           handleApplySearch('','all');
           }}>
-        Refresh Books
+        Reset Books
       </button>
 
       {visibleBooks.length === 0 ? (
