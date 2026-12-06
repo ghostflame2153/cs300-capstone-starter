@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Routes, Route, Link, useParams, useSearchParams, useLocation } from 'react-router';
+import { Routes, Route, Link, useParams, useSearchParams, useNavigate, useLocation } from 'react-router';
 import Nav from './Nav.jsx';
 import './styles.css';
 
@@ -24,6 +24,7 @@ function RouteManager({ books = [], status = 'success' }) {
       '/plan': 'Current Plans | BookPlanner',
       '/plan-new': 'Creating Plan | BookPlanner',
       '/books' : 'Current Books | BookPlanner',
+      '/books-new' : 'Adding Book | BookPlanner',
       '/search' : 'Search | BookPlanner'
     };
 
@@ -125,7 +126,6 @@ function SearchBar({ submittedSearch, onSearch }) {
   );
 }
 
-
 function AddBook({ onAddBook, onReset }) {
   const [title, setTitle] = useState('');
   const [author, setAuthor] = useState('');
@@ -133,6 +133,7 @@ function AddBook({ onAddBook, onReset }) {
   const [genre, setGenre] = useState('');
   const [info, setInfo] = useState('');
   const [error, setError] = useState('');
+  const navigate=useNavigate;
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -165,7 +166,7 @@ function AddBook({ onAddBook, onReset }) {
     setInfo('');
   }
 
-  return (
+   return (
     <form onSubmit={handleSubmit}>
       <input
         type="text"
@@ -186,14 +187,13 @@ function AddBook({ onAddBook, onReset }) {
         }}
       />
       <input
-      type="number"
-      placeholder="Time (Mins)"
-      value={time}
-      onChange={(e) => {
-        setTime(e.target.value);
-        if (error) setError('');
-
-      }}
+        type="number"
+        placeholder="Time (Mins)"
+        value={time}
+        onChange={(e) => {
+          setTime(e.target.value);
+          if (error) setError('');
+        }}
       />
       <input
         type="text"
@@ -213,8 +213,7 @@ function AddBook({ onAddBook, onReset }) {
           if (error) setError('');
         }}
       />
-      <button type="submit">Add New Book</button>
-      <button type="button" onClick={onReset}>Refresh Books</button>
+      <button type="submit">Add New Book</button>{' '}
       {error && <p style={{ color: 'red' }}>Error adding a new book!</p>}
     </form>
   );
@@ -304,6 +303,24 @@ function Home ({ currentPlan}) {
     </section>
   );
 }
+function AddBookPage ({ onAddBook, onReset }) {
+  const navigate = useNavigate();
+
+  function handleAdd(newBookInput){
+    onAddBook(newBookInput);
+    navigate('/books');
+  }
+  return (
+    <section>
+      <h1 tabIndex={-1}>Add a New Book</h1>
+      <AddBook onAddBook={handleAdd} onReset={onReset} />
+      <br />
+      <Link to="/books">Back to Books</Link>
+    </section>
+  );
+
+}
+
 
 function Books ({
   books,
@@ -311,7 +328,9 @@ function Books ({
   onAddBook,
   onDeleteBook,
   onToggleInfo,
+  onToggleStatus,
   onToggleRating,
+  onToggleReadState,
   onRateBook,
   onResetBooks,
 }) {
@@ -321,7 +340,6 @@ function Books ({
   const [hideRead, setHideRead] = useState(false);
 
   if (status === 'loading' || status === 'error') return null;
-
   function handleApplySearch(query, type) {
     if (!query){
       setSearchParams({});
@@ -339,14 +357,19 @@ function Books ({
   }
 
   function bookButtons(book) {
+    const isRead = String(book.readState || '').toLowerCase() === 'read';
     if (book.idNumber <= 8) return (
     <> 
    
+        
+        <button type="button" onClick={() => onToggleInfo(book.idNumber)}>
+          {book.showInfo ? 'Hide Info' : 'More Info'}
+        </button>{' '}
         <button type="button" onClick={() => onToggleRating(book.idNumber)}>
           {book.showRating ? 'Hide Rating' : 'Rate'}
         </button>{' '}
-        <button type="button" onClick={() => onToggleInfo(book.idNumber)}>
-          {book.showInfo ? 'Hide Info' : 'More Info'}
+        <button type="button" onClick={() => onToggleReadState(book.idNumber)}>
+          {isRead ? 'Read' : 'Unread'}
         </button>{' '}
         <BookFocus book={book} />
 
@@ -380,6 +403,9 @@ function Books ({
       
         <button type="button" onClick={() => onDeleteBook(book.idNumber)}>
           Delete Book
+        </button>{' '}
+        <button type="button" onClick={() => onToggleReadState(book.idNumber)}>
+          {isRead ? 'Mark Unread' : 'Mark Read'}
         </button>{' '}
         <button type="button" onClick={() => onToggleRating(book.idNumber)}>
           {book.showRating ? 'Hide Rating' : 'Rate'}
@@ -419,7 +445,7 @@ function Books ({
   //I am adding a "read" filter at some point, which should be a better version of this for this project. 
   const baseBooks = books;
   const visibleBooks = hideRead
-  ? baseBooks.filter((book) => String(book.status || '').toLowerCase() !=='read')
+  ? baseBooks.filter((book) => String(book.readState || '').toLowerCase() !=='read')
   :baseBooks;
 
   const searchBooks = visibleBooks.filter((book) => {
@@ -448,7 +474,16 @@ function Books ({
       </label>
 
       <h1 tabIndex={-1}>My Books: </h1>
-      <AddBook onAddBook={onAddBook} onReset={onResetBooks} />
+      <Link to="/books-new">
+        <button type="button">Add New Book</button>
+        </Link>{''}
+         <button type="button" onClick={()=>{
+          onResetBooks();
+          setHideRead(false);
+          handleApplySearch('','all');
+          }}>
+        Refresh Books
+      </button>
 
       {visibleBooks.length === 0 ? (
         <EmptyBooks
@@ -548,7 +583,7 @@ const [currentPlan, setCurrentPlan] = useState(null);
       title: newBookInput.title,
       author: newBookInput.author,
       time: newBookInput.time,
-      status: 'unread',
+      readState: 'unread',
       rating: null,
       showRating: false,
       showInfo: false,
@@ -584,7 +619,13 @@ const [currentPlan, setCurrentPlan] = useState(null);
       )
     );
   }
-
+function toggleReadState(idToToggle) {
+  setBooks((prev) =>
+    prev.map((book) => book.idNumber === idToToggle
+        ? {...book,readState:String(book.readState || '').toLowerCase() === 'read' ? 'unread' : 'read',  } : book
+    )
+  );
+}
   function toggleRating(idToToggle) {
     setBooks((prev) =>
       prev.map((book) =>
@@ -630,6 +671,7 @@ const [currentPlan, setCurrentPlan] = useState(null);
                 onDeleteBook={bookManage}
                 onToggleInfo={toggleInfo}
                 onToggleRating={toggleRating}
+                onToggleReadState={toggleReadState}
                 onRateBook={bookRate}
                 onResetBooks={handleResetBooks}
               />
@@ -639,6 +681,7 @@ const [currentPlan, setCurrentPlan] = useState(null);
             path="/books/:id"
             element={<BookFocus books={books} status={status} isFocus={true} />}
           />
+          <Route path="/books-new" element={<AddBookPage onAddBook={bookAdd} onReset={handleResetBooks} />}/>
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
