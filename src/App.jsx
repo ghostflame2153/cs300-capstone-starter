@@ -226,12 +226,12 @@ function AddBook({ onAddBook, onReset }) {
 //Currently unsure if the no books available part is needed, but unless it shows up when it shouldnt i might as well keep it.
 //Used for when all books are read, and hide read is applied. Unsure how I like its current functionality in that instance. 
 //But good to note.  
-function EmptyBooks({ onReset, isSearching }) {
+function EmptyBooks({ onReset, isSearching, isHidingRead }) {
   return (
     <div style={{ marginTop: '16px' }} role="status">
       <p>{isSearching ? 'No books match the search.' : 'No Books Available'}</p>
       <button type="button" onClick={onReset}>
-        {isSearching ? 'Clear Search' : 'Refresh Books'}
+        {isSearching ? 'Clear Search' : isHidingRead ?'Show Read Books':'Refresh Books'}
       </button>
     </div>
   );
@@ -713,11 +713,13 @@ function Books ({
             setHideRead(false);
           }}
           isSearching={false}
+          isHidingRead={false}
         />
       ) : searchBooks.length === 0 ? (
         <EmptyBooks
           onReset={() => handleApplySearch('', 'all')}
           isSearching={true}
+          isHidingRead={false}
         />
       ) : (
         <ul>
@@ -813,6 +815,7 @@ export default function App() {
         const data = rawData.map((book) => ({
         ...book,
        idNumber: Number(String(book.id).replace('books-', '')),
+       readState: book.readState || 'unread',
         }));
 
         const hasStorage =
