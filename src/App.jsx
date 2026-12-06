@@ -63,6 +63,8 @@ function RouteManager({ books = [], status = 'success' }) {
   return null;
 }
 
+
+
 //Search: A searchbar on all pages, which will open a new tab of /books with the search filters applied
 function SearchBar({ submittedSearch, onSearch }) {
   const [search, setSearch] = useState(submittedSearch || '');
@@ -459,10 +461,6 @@ function Books ({
   });
   return (
     <>
-      <SearchBar
-        submittedSearch={submittedSearch}
-        onSearch={handleApplySearch}
-      />
 
       <label style={{ display: 'inline-block', margin: '8px 0' }}>
         <input
@@ -646,6 +644,7 @@ function toggleReadState(idToToggle) {
     <>
       <RouteManager books={books} status={status} />
       <Nav />
+      <SearchBar />
       <main>
         {status === 'loading' && <p role="status">Loading books...</p>}
         {status === 'error' && (
