@@ -11,3 +11,5 @@ Questions? Email dmandloi@neiu.edu.
 
 Review functionality of refresh books, when all books are read
 (Maybe it should instead reset specifically the readstate of books and not necessarily the books.)
+
+Add more comments to help make the code easier to read for others/when returning

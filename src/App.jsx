@@ -449,7 +449,7 @@ function Books ({
   }
 
   //Visible Books shouldnt exist herethe same way it does in the others, so its used as an extra filter. 
-  //I am adding a "read" filter at some point, which should be a better version of this for this project. 
+  //readState helps being that filter
   const baseBooks = books;
   const visibleBooks = hideRead
   ? baseBooks.filter((book) => String(book.readState || '').toLowerCase() !=='read')
