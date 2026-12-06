@@ -3,16 +3,6 @@ import { Routes, Route, Link, useParams, useSearchParams, useNavigate, useLocati
 import Nav from './Nav.jsx';
 import './styles.css';
 
-//lets me use book.idNumber to ge the version of the ids without books-
-//In conjunction with line 14
-//import rawBooks from '../public/data/books.json';
-//const initialBooks = rawBooks.map((book) => ({
- // ...book,
- // idNumber: Number(book.id.replace('books-', ''))
-//}));
-
-
-
 //Route manager, but also has some for bookId
 function RouteManager({ books = [], status = 'success' }) {
   const { pathname } = useLocation();
@@ -40,13 +30,6 @@ function RouteManager({ books = [], status = 'success' }) {
       }
     }
 
-    //thought of trying the same for plans, but I dont think currently I want there to be a plan-id page. Maybe in future. 
-    //
-    //if (!pageTitle && pathname.startsWith('/plan/')) {
-     // if (status === 'loading') {
-      //  pageTitle = 'Loading Plan... | BookPlanner'
-      //}
-   // }
     document.title = pageTitle || 'Page Not Found | BookPlanner';
 
    if (isFirstRender.current) {
@@ -240,7 +223,9 @@ function AddBook({ onAddBook, onReset }) {
     </form>
   );
 }
-//Currently unsure if the no books available part is needed, but unless it shows up when it shouldnt i might as well keep it. 
+//Currently unsure if the no books available part is needed, but unless it shows up when it shouldnt i might as well keep it.
+//Used for when all books are read, and hide read is applied. Unsure how I like its current functionality in that instance. 
+//But good to note.  
 function EmptyBooks({ onReset, isSearching }) {
   return (
     <div style={{ marginTop: '16px' }} role="status">
