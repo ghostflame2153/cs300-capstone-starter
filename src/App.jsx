@@ -132,7 +132,7 @@ function SearchBar({ submittedSearch: propSearch, onSearch }) {
 
 function AddBook({ onAddBook, onReset }) {
   const [title, setTitle] = useState('');
-  const [author, setAuthor] = useState('');
+  const [creator, setCreator] = useState('');
    const [time, setTime] = useState('');
   const [genre, setGenre] = useState('');
   const [info, setInfo] = useState('');
@@ -144,7 +144,7 @@ function AddBook({ onAddBook, onReset }) {
       setError('Title Missing');
       return;
     }
-    if (!author.trim()) {
+    if (!creator.trim()) {
       setError('Author Missing');
       return;
     }
@@ -156,14 +156,14 @@ function AddBook({ onAddBook, onReset }) {
 
     onAddBook({
       title: title.trim(),
-      author: author.trim(),
+      creator: creator.trim(),
       time: Number(time),
       genre: genre.trim(),
       info: info.trim(),
     });
 
     setTitle('');
-    setAuthor('');
+    setCreator('');
     setTime('');
     setGenre('');
     setInfo('');
@@ -183,9 +183,9 @@ function AddBook({ onAddBook, onReset }) {
       <input
         type="text"
         placeholder="Author"
-        value={author}
+        value={creator}
         onChange={(e) => {
-          setAuthor(e.target.value);
+          setCreator(e.target.value);
           if (error) setError('');
         }}
       />
@@ -260,7 +260,7 @@ function BookFocus({ book, books = [], status = 'success', isFocus = false }) {
     return (
       <div className="bookFocustab">
         <h1 tabIndex={-1}>{selectedBook.title}</h1>
-        <h3>by {selectedBook.author}</h3>
+        <h3>by {selectedBook.creator}</h3>
         <hr />
         <p>Genre: {selectedBook.genre || 'N/A'}</p>
         <p>Rating: {selectedBook.rating ? `${selectedBook.rating}/5` : 'Not rated!'}</p>
@@ -451,7 +451,7 @@ function NewPlan({ books = [], status = 'success', onAddPlan }) {
                     checked={selectedBookIds.includes(book.idNumber)}
                     onChange={() => handleToggleBook(book.idNumber)}
                   />{' '}
-                  "{book.title}" by {book.author} ({book.time || 0} mins)
+                  "{book.title}" by {book.creator} ({book.time || 0} mins)
                 </label>
               </li>
             ))}
@@ -514,7 +514,7 @@ function Home ({ currentPlan, books = []}) {
       <ul>
         {planBooks.map((b) => (
           <li key={b.idNumber}>
-            "{b.title}" by {b.author} ({b.time || 0} mins)
+            "{b.title}" by {b.creator} ({b.time || 0} mins)
           </li>
         ))}
       </ul>
@@ -675,7 +675,7 @@ function Books ({
     const query = submittedSearch.toLowerCase().trim();
     if (!query) return true;
     if (searchType === 'title') return book.title.toLowerCase().includes(query);
-    if (searchType === 'author') return book.author.toLowerCase().includes(query);
+    if (searchType === 'author') return book.creator.toLowerCase().includes(query);
     if (searchType === 'genre') return (book.genre || '').toLowerCase().includes(query);
     if (searchType === 'length') return book.time != null && String(book.time).includes(query);
     return true;
@@ -729,7 +729,7 @@ function Books ({
         <ul>
           {searchBooks.map((book) => (
             <li key={book.idNumber}>
-              #{bookId(book)}- "{book.title}" by {book.author}{' '}
+              #{bookId(book)}- "{book.title}" by {book.creator}{' '}
               <br />
               {bookButtons(book)}
             </li>
@@ -865,7 +865,7 @@ export default function App() {
       id: bookIdCreator,
       idNumber: nextNumber,
       title: newBookInput.title,
-      author: newBookInput.author,
+      creator: newBookInput.creator,
       time: newBookInput.time,
       readState: 'Unread',
       rating: null,
