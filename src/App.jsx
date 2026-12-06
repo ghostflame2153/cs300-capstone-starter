@@ -785,6 +785,7 @@ export default function App() {
        idNumber: Number(String(book.id).replace('books-', '')),
        readState: book.readState || 'unread',
        time: book.time || '20',
+       //Alternate way of doing this is to set it as empty, and then make plans unable to add books with less than 1 as their time but for now this will work.  
         }));
 
         const hasStorage =
