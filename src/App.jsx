@@ -67,7 +67,7 @@ function SearchBar({ submittedSearch: propSearch, onSearch }) {
   function handleSearchSubmit(e) {
     e.preventDefault();
     if (!search.trim()) {
-      onSearch('', 'all');
+      applySearch('', 'all');
       return;
     }
 
@@ -108,7 +108,7 @@ function SearchBar({ submittedSearch: propSearch, onSearch }) {
 
   function handleClearSearch() {
     setSearch('');
-    onSearch('', 'all');
+    applySearch('', 'all');
   }
 
   return (
@@ -138,7 +138,6 @@ function AddBook({ onAddBook, onReset }) {
   const [genre, setGenre] = useState('');
   const [info, setInfo] = useState('');
   const [error, setError] = useState('');
-  const navigate=useNavigate;
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -223,6 +222,7 @@ function AddBook({ onAddBook, onReset }) {
     </form>
   );
 }
+
 //Currently unsure if the no books available part is needed, but unless it shows up when it shouldnt i might as well keep it.
 //Used for when all books are read, and hide read is applied. Unsure how I like its current functionality in that instance. 
 //But good to note.  
@@ -297,7 +297,187 @@ function NotFound({ message = 'Sorry, that page does not exist.' }) {
     </section>
   );
 }
-function Home ({ currentPlan}) {
+
+function Plans({ plans, books, onDeletePlan, onSetActivePlan }) {
+  return (
+    <section className="plansPage">
+      <h1 tabIndex={-1}>Current Plans</h1>
+      <Link to="/plan-new">
+        <button type="button">Create New Plan</button>
+      </Link>
+
+      {plans.length === 0 ? (
+        <p style={{ marginTop: '16px' }} role="status">
+          No reading plans created yet.
+        </p>
+      ) : (
+        <ul>
+          {plans.map((plan) => {
+            const planBooks = books.filter((b) =>
+              plan.selectedBookIds.includes(b.idNumber)
+            );
+            const totalMinutes = planBooks.reduce(
+              (sum, b) => sum + (Number(b.time) || 0),
+              0
+            );
+            const estimatedDays =
+            //For now, this is what plan does. When making my planning I planned for my plans to be simpler. 
+            //But this makes sense for now, and if I end up wanting to revert to the original 
+            //Simpler plan I can just simplify and remove dailyMinutes and change it into like
+            //planMinutes or something, since there was always intended to be a potential difference in how much time allocated
+            //And how many minutes each book had. 
+              plan.dailyMinutes > 0
+                ? Math.ceil(totalMinutes / plan.dailyMinutes)
+                : 0;
+
+            return (
+              <li key={plan.id} style={{ marginBottom: '16px' }}>
+                 <strong>{plan.name}</strong> {plan.isActive && '(Main Plan)'}
+                <p>
+                  Goal: {plan.dailyMinutes} mins/day | Total Time: {totalMinutes}{' '}
+                  mins (~{estimatedDays} {estimatedDays === 1 ? 'day' : 'days'})
+                </p>
+                <p>
+                  Books ({planBooks.length}):{' '}
+                  {planBooks.length > 0
+                    ? planBooks.map((b) => b.title).join(', ')
+                    : 'None'}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => onSetActivePlan(plan.id)}
+                >
+                  {plan.isActive ? 'Untoggle Main Plan' : 'Set as Main Plan'}
+                </button>{' '}
+                <button type="button" onClick={() => onDeletePlan(plan.id)}>
+                  Delete Plan
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
+function NewPlan({ books = [], status = 'success', onAddPlan }) {
+  const [name, setName] = useState('');
+  const [days, setDays] = useState('');
+  const [selectedBookIds, setSelectedBookIds] = useState([]);
+  const [error, setError] = useState('');
+  const navigate = useNavigate();
+
+  if (status === 'loading' || status === 'error') return null;
+
+  function handleToggleBook(bookIdNumber) {
+    setSelectedBookIds((prev) =>
+      prev.includes(bookIdNumber)
+        ? prev.filter((id) => id !== bookIdNumber)
+        : [...prev, bookIdNumber]
+    );
+    if (error) setError('');
+  }
+
+  const selectedBooks = books.filter((b) =>
+    selectedBookIds.includes(b.idNumber)
+  );
+  const totalMinutes = selectedBooks.reduce(
+    (sum, b) => sum + (Number(b.time) || 0),
+    0
+  );
+  const dailyMinutes =
+    Number(days) > 0 ? Math.ceil(totalMinutes / Number(days)) : 0;
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    if (!name.trim()) {
+      setError('Please enter a plan name.');
+      return;
+    }
+    if (!days || Number(days) <= 0) {
+      setError('Please enter a number of days greater than 0.');
+      return;
+    }
+    if (selectedBookIds.length === 0) {
+      setError('Please select at least one book.');
+      return;
+    }
+
+    onAddPlan({
+      name: name.trim(),
+      dailyMinutes,
+      days: Number(days),
+      selectedBookIds,
+    });
+
+    navigate('/plan');
+  }
+
+  return (
+    <section className="newPlanPage">
+      <h1 tabIndex={-1}>Create a New Plan</h1>
+      <form onSubmit={handleSubmit}>
+        <div style={{ marginBottom: '12px' }}>
+          <input
+            type="text"
+            placeholder="Plan Name"
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value);
+              if (error) setError('');
+            }}
+          />{' '}
+          <input
+            type="number"
+            placeholder="How many days?"
+            min="1"
+            value={days}
+            onChange={(e) => {
+              setDays(e.target.value);
+              if (error) setError('');
+            }}
+          />
+        </div>
+
+        <h3>Select Books to Include:</h3>
+        {books.length === 0 ? (
+          <p>No books available. Add some books first!</p>
+        ) : (
+          <ul>
+            {books.map((book) => (
+              <li key={book.idNumber}>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={selectedBookIds.includes(book.idNumber)}
+                    onChange={() => handleToggleBook(book.idNumber)}
+                  />{' '}
+                  "{book.title}" by {book.author} ({book.time || 0} mins)
+                </label>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <p>
+          <strong>Summary:</strong> {selectedBooks.length}{' '}
+          {selectedBooks.length === 1 ? 'book' : 'books'} | Total Time:{' '}
+          {totalMinutes} mins | Goal: ~{dailyMinutes} mins/day over{' '}
+          {Number(days) || 0} {Number(days) === 1 ? 'day' : 'days'}
+        </p>
+
+        {error && <p style={{ color: 'red' }}>{error}</p>}
+
+        <button type="submit">Save Plan</button>
+      </form>
+      <br />
+      <Link to="/plan">Back to Plans</Link>
+    </section>
+  );
+}
+
+function Home ({ currentPlan, books = []}) {
+  if (!currentPlan ){
   return (
     <section className="home">
     <h1 tabIndex={-1}>Current Plan</h1>
@@ -307,9 +487,44 @@ function Home ({ currentPlan}) {
       <button type="button">Create Plan</button>
       </Link>
     )}
+
     </section>
   );
 }
+
+  const planBooks = books.filter((b) =>
+    currentPlan.selectedBookIds.includes(b.idNumber)
+  );
+  const totalMinutes = planBooks.reduce(
+    (sum, b) => sum + (Number(b.time) || 0),
+    0
+  );
+  const estimatedDays =
+    currentPlan.dailyMinutes > 0
+      ? Math.ceil(totalMinutes / currentPlan.dailyMinutes)
+      : 0;
+
+  return (
+    <section className="home">
+      <h1 tabIndex={-1}>Current Plan: {currentPlan.name}</h1>
+      <p>
+        Goal: {currentPlan.dailyMinutes} mins/day | Total: {totalMinutes}{' '}
+        mins (~{estimatedDays} {estimatedDays === 1 ? 'day' : 'days'})
+      </p>
+      <ul>
+        {planBooks.map((b) => (
+          <li key={b.idNumber}>
+            "{b.title}" by {b.author} ({b.time || 0} mins)
+          </li>
+        ))}
+      </ul>
+      <Link to="/plan">View All Plans</Link>
+    </section>
+  );
+}
+
+
+
 function AddBookPage ({ onAddBook, onReset }) {
   const navigate = useNavigate();
 
@@ -412,7 +627,7 @@ function Books ({
           Delete Book
         </button>{' '}
         <button type="button" onClick={() => onToggleReadState(book.idNumber)}>
-          {isRead ? 'Mark Unread' : 'Mark Read'}
+          {isRead ? 'Unread' : 'Read'}
         </button>{' '}
         <button type="button" onClick={() => onToggleRating(book.idNumber)}>
           {book.showRating ? 'Hide Rating' : 'Rate'}
@@ -522,8 +737,63 @@ export default function App() {
   const [status, setStatus] = useState('loading');
   const [errorMsg, setErrorMsg] = useState('');
   const [retryCount, setRetryCount] = useState(0);
-  //Temp so I can test the site 
-const [currentPlan, setCurrentPlan] = useState(null);
+  const [plans, setPlans] = useState(() => {
+    if (
+      typeof window !== 'undefined' &&
+      typeof window.localStorage?.getItem === 'function'
+    ) {
+      const savedPlans = window.localStorage.getItem('myPlans');
+      return savedPlans ? JSON.parse(savedPlans) : [];
+    }
+    return [];
+  });
+  useEffect(() => {
+    if (
+      typeof window !== 'undefined' &&
+      typeof window.localStorage?.setItem === 'function'
+    ) {
+      window.localStorage.setItem('myPlans', JSON.stringify(plans));
+    }
+  }, [plans]);
+
+  const currentPlan = plans.find((p) => p.isActive) || null;
+
+  function handleAddPlan(newPlanInput) {
+    const hasMainPlan = plans.some((p) => p.isActive);
+    const newPlan = {
+      id: Date.now(),
+      name: newPlanInput.name,
+      dailyMinutes: Number(newPlanInput.dailyMinutes),
+      selectedBookIds: newPlanInput.selectedBookIds,
+      isActive: true,
+    };
+     setPlans((prev) => [newPlan, ...prev]);
+  }
+
+  function handleDeletePlan(planId) {
+    setPlans((prev) => prev.filter((p) => p.id !== planId));
+  }
+
+  function handleSetActivePlan(planId) {
+    const targetPlan = plans.find((p) => p.id === planId);
+    if (!targetPlan) return;
+     if (targetPlan.isActive) {
+      setPlans((prev) =>
+        prev.map((p) => (p.id === planId ? { ...p, isActive: false } : p))
+      );
+      return;
+    }
+    const hasAnotherMain = plans.some((p) => p.isActive && p.id !== planId);
+    if (hasAnotherMain) {
+      window.alert(
+        'There can only be one main plan, please untoggle another main plan to set a new one!'
+      );
+      return;
+    }
+    setPlans((prev) =>
+      prev.map((p) => (p.id === planId ? { ...p, isActive: true } : p))
+    );
+  }
   useEffect(() => {
     const controller = new AbortController();
     setStatus('loading');
@@ -664,11 +934,27 @@ function toggleReadState(idToToggle) {
         <Routes>
           <Route 
           path="/"
-          element={<Home currentPlan={currentPlan} />} />
-          <Route
-            path="/books"
-            element={
-              <Books
+          element={<Home currentPlan={currentPlan} books={books}/>} 
+          />
+
+          <Route path="/plan"
+         element={ <Plans
+           plans={plans}
+            books={books}
+            onDeletePlan={handleDeletePlan}
+            onSetActivePlan={handleSetActivePlan}
+            /> }
+            />
+            <Route path="/plan-new"
+            element={ <NewPlan
+            books={books}
+            status={status}
+            onAddPlan={handleAddPlan}
+            />
+            } 
+            />
+          <Route path="/books"
+            element={ <Books
                 books={books}
                 status={status}
                 onAddBook={bookAdd}
