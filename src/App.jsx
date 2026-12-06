@@ -554,12 +554,16 @@ function Books ({
   onToggleRating,
   onToggleReadState,
   onRateBook,
+  onUpdateTime,
   onResetBooks,
 }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const submittedSearch = searchParams.get('q') || '';
   const searchType = searchParams.get('type') || 'all';
   const [hideRead, setHideRead] = useState(false);
+  const [editingTimeId, setEditingTimeId] = useState(null);
+  const [tempTime, setTempTime] = useState('');
+
 
   if (status === 'loading' || status === 'error') return null;
   function handleApplySearch(query, type) {
@@ -589,6 +593,38 @@ function Books ({
         <button type="button" onClick={() => onToggleRating(book.idNumber)}>
           {book.showRating ? 'Hide Rating' : 'Rate'}
         </button>{' '}
+         {editingTimeId === book.idNumber ? (
+          <input
+            type="number"
+            min="0"
+            value={tempTime}
+            autoFocus
+            style={{ width: '75px' }}
+            onChange={(e) => setTempTime(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                if (tempTime !== '' && Number(tempTime) >= 0) {
+                  onUpdateTime(book.idNumber, Number(tempTime));
+                }
+                setEditingTimeId(null);
+              } else if (e.key === 'Escape') {
+                setEditingTimeId(null);
+              }
+            }}
+            onBlur={() => setEditingTimeId(null)}
+          />
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              setEditingTimeId(book.idNumber);
+              setTempTime(book.time != null ? String(book.time) : '0');
+            }}
+          >
+            Time
+          </button>
+        )}{' '}
         <button type="button" onClick={() => onToggleReadState(book.idNumber)}>
           {isRead ? 'Read' : 'Unread'}
         </button>{' '}
@@ -784,7 +820,7 @@ export default function App() {
         ...book,
        idNumber: Number(String(book.id).replace('books-', '')),
        readState: book.readState || 'unread',
-       time: book.time || '20',
+       time: Number(book.time) || 20,
        //Alternate way of doing this is to set it as empty, and then make plans unable to add books with less than 1 as their time but for now this will work.  
         }));
 
@@ -889,6 +925,13 @@ function toggleReadState(idToToggle) {
       )
     );
   }
+  function bookUpdateTime(idToUpdate, newTime) {
+    setBooks((prev) =>
+      prev.map((book) =>
+        book.idNumber === idToUpdate ? { ...book, time: Number(newTime) } : book
+      )
+    );
+  }
 
   return (
     <>
@@ -938,6 +981,7 @@ function toggleReadState(idToToggle) {
                 onToggleRating={toggleRating}
                 onToggleReadState={toggleReadState}
                 onRateBook={bookRate}
+                onUpdateTime={bookUpdateTime}
                 onResetBooks={handleResetBooks}
               />
             }
