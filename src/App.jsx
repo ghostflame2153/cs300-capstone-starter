@@ -58,7 +58,7 @@ function SearchBar({ submittedSearch: propSearch, onSearch }) {
     setSearch(submittedSearch);
   }, [submittedSearch]);
 
-  
+
   function applySearch(query, type) {
     if (onSearch) {
       onSearch(query, type);
@@ -269,6 +269,8 @@ function BookFocus({ book, books = [], status = 'success', isFocus = false }) {
         <hr />
         <p>Genre: {selectedBook.genre || 'N/A'}</p>
         <p>Rating: {selectedBook.rating ? `${selectedBook.rating}/5` : 'Not rated!'}</p>
+        <p>Read Time: {selectedBook.time || '0'} minutes</p>
+        <p>Status:{' '}{String(selectedBook.readState || '').toLowerCase() === 'read' ? 'Read' : 'Unread'}</p>
         <p>Additional Info: {selectedBook.info || 'N/A'}</p>
         <button type="button" onClick={() => window.close()}>
           Close Tab
@@ -383,7 +385,7 @@ function NewPlan({ books = [], status = 'success', onAddPlan }) {
     if (error) setError('');
   }
   const visibleBooks = hideRead
-    ? books.filter((b) => String(b.readState || '').toLowerCase() !== 'read')
+    ? books.filter((b) => String(selectedBook.readState || '').toLowerCase() !== 'read')
     : books;
 
   const selectedBooks = books.filter((b) =>
