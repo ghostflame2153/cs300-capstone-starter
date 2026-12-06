@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
-import { NavLink } from 'react-router';
+import { NavLink, useLocation } from 'react-router';
 
 export default function Nav() {
-  const [darkMode, setDarkMode] = useState(() => {
+    const { pathname } = useLocation();
+    const [darkMode, setDarkMode] = useState(() => {
     if (typeof window !== 'undefined' && typeof window.localStorage?.getItem === 'function') {
       return window.localStorage.getItem('darkMode') === 'true';
     }
@@ -10,11 +11,15 @@ export default function Nav() {
   });
 
   useEffect(() => {
-    document.body.classList.toggle('dark-mode', darkMode);
+    document.documentElement.classList.toggle('dark-mode', darkMode);
     if (typeof window !== 'undefined' && typeof window.localStorage?.setItem === 'function') {
       window.localStorage.setItem('darkMode', String(darkMode));
     }
   }, [darkMode]);
+
+  useEffect(() => {
+    document.body.classList.toggle('home', pathname === '/');
+  }, [pathname]);
   return (
     <nav className="nav" aria-label="Main navigation">
       <ul>
