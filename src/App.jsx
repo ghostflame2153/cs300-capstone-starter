@@ -599,7 +599,7 @@ function Books ({
             min="0"
             value={tempTime}
             autoFocus
-            style={{ width: '75px' }}
+            style={{ width: '50px' }}
             onChange={(e) => setTempTime(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
