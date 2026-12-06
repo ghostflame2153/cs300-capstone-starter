@@ -446,7 +446,7 @@ function NewPlan({ books = [], status = 'success', onAddPlan }) {
         {books.length === 0 ? (
           <p>No books available. Add some books first!</p>
         ) : visibleBooks.length ===0 ? (
-          <p>All books are marked as read. Uncheck "Hide Read Books" to view them.</p>
+          <p>All books are marked as read. Uncheck "Hide Read Books" in Books to view them.</p>
         ) : (
           <ul>
             {visibleBooks.map((book) => (
