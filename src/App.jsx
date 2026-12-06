@@ -615,6 +615,8 @@ function Books ({
             <p>Genre: {book.genre || 'None'}</p>
             <p>Info: {book.info || 'None'}</p>
             <p>Rating: {book.rating ? `${book.rating}/5` : 'None'}</p>
+            <p>Time: {book.time || '0'}</p>
+            <p>{book.readState? book.readState.charAt(0).toUpperCase() + book.readState.slice(1): "Unread"}</p>
           </div>
         )}
       </>
@@ -856,7 +858,7 @@ export default function App() {
       title: newBookInput.title,
       author: newBookInput.author,
       time: newBookInput.time,
-      readState: 'unread',
+      readState: 'Unread',
       rating: null,
       showRating: false,
       showInfo: false,
