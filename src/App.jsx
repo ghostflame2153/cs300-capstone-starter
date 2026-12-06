@@ -66,9 +66,21 @@ function RouteManager({ books = [], status = 'success' }) {
 
 
 //Search: A searchbar on all pages, which will open a new tab of /books with the search filters applied
-function SearchBar({ submittedSearch, onSearch }) {
-  const [search, setSearch] = useState(submittedSearch || '');
+function SearchBar({ submittedSearch: propSearch, onSearch }) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const submittedSearch = propSearch ?? (searchParams.get('q') || '');
+  const { pathname } = useLocation();
+  const [search, setSearch] = useState(submittedSearch);
 
+  function applySearch(query, type) {
+    if (onSearch) {
+      onSearch(query, type);
+    } else if (!query) {
+      setSearchParams({});
+    } else {
+      setSearchParams({ q: query, type });
+    }
+  }
   function handleSearchSubmit(e) {
     e.preventDefault();
     if (!search.trim()) {
@@ -87,6 +99,13 @@ function SearchBar({ submittedSearch, onSearch }) {
 
     if (!validType.includes(formattedWindow)) {
       alert('Sorry, please try again (invalid)');
+      return;
+    }
+
+    //If its books, doesnt open in new tab.
+    if (pathname === '/books') {
+      applySearch(search.trim(), formattedWindow);
+      setSearch('');
       return;
     }
 
