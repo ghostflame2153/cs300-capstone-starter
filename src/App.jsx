@@ -229,7 +229,7 @@ function AddBook({ onAddBook, onReset }) {
 function EmptyBooks({ onReset, isSearching, isHidingRead }) {
   return (
     <div style={{ marginTop: '16px' }} role="status">
-      <p>{isSearching ? 'No books match the search.' : 'No Books Available'}</p>
+      <p>{isSearching ? 'No books match the search.' : isHidingRead ? 'All Books are marked as Read': 'No Books Available'}</p>
       <button type="button" onClick={onReset}>
         {isSearching ? 'Clear Search' : isHidingRead ?'Show Read Books':'Refresh Books'}
       </button>
@@ -578,12 +578,11 @@ function Books ({
     return book.idNumber;
   }
 
-  function bookButtons(book) {
+ function bookButtons(book) {
     const isRead = String(book.readState || '').toLowerCase() === 'read';
-    if (book.idNumber <= 8) return (
-    <> 
-   
-        
+
+    return (
+      <>
         <button type="button" onClick={() => onToggleInfo(book.idNumber)}>
           {book.showInfo ? 'Hide Info' : 'More Info'}
         </button>{' '}
@@ -594,50 +593,14 @@ function Books ({
           {isRead ? 'Read' : 'Unread'}
         </button>{' '}
         <BookFocus book={book} />
-
-        {book.showRating && (
-          <span style={{ marginLeft: '8px' }}>
-            {displayRate(book.rating)}{' '}
-            {[1, 2, 3, 4, 5].map((num) => (
-              <button
-                key={num}
-                type="button"
-                onClick={() => onRateBook(book.idNumber, num)}
-              >
-                {num}
-              </button>
-            ))}
-          </span>
+        {book.idNumber > 8 && (
+          <>
+            {' '}
+            <button type="button" onClick={() => onDeleteBook(book.idNumber)}>
+              Delete Book
+            </button>
+          </>
         )}
-
-        {book.showInfo && (
-          <div style={{ marginTop: '4px' }}>
-            <p>Genre: {book.genre || 'None'}</p>
-            <p>Info: {book.info || 'None'}</p>
-            <p>Rating: {book.rating ? `${book.rating}/5` : 'None'}</p>
-            <p>Time: {book.time || '0'}</p>
-            <p>{book.readState? book.readState.charAt(0).toUpperCase() + book.readState.slice(1): "Unread"}</p>
-          </div>
-        )}
-      </>
-    );
-  
-    return (
-      <>
-      
-        <button type="button" onClick={() => onDeleteBook(book.idNumber)}>
-          Delete Book
-        </button>{' '}
-        <button type="button" onClick={() => onToggleReadState(book.idNumber)}>
-          {isRead ? 'Unread' : 'Read'}
-        </button>{' '}
-        <button type="button" onClick={() => onToggleRating(book.idNumber)}>
-          {book.showRating ? 'Hide Rating' : 'Rate'}
-        </button>{' '}
-        <button type="button" onClick={() => onToggleInfo(book.idNumber)}>
-          {book.showInfo ? 'Hide Info' : 'More Info'}
-        </button>{' '}
-        <BookFocus book={book} />
 
         {book.showRating && (
           <span style={{ marginLeft: '8px' }}>
@@ -704,8 +667,7 @@ function Books ({
           }}>
         Reset Books
       </button>
-
-      {visibleBooks.length === 0 ? (
+      {books.length === 0 ? (
         <EmptyBooks
           onReset={() => {
             onResetBooks();
@@ -714,6 +676,12 @@ function Books ({
           }}
           isSearching={false}
           isHidingRead={false}
+        />
+      ) : visibleBooks.length === 0 ? (
+        <EmptyBooks
+          onReset={() => setHideRead(false)}
+          isSearching={false}
+          isHidingRead={true}
         />
       ) : searchBooks.length === 0 ? (
         <EmptyBooks
