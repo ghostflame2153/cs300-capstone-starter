@@ -481,6 +481,7 @@ function Home ({ currentPlan, books = []}) {
   return (
     <section className="home">
     <h1 tabIndex={-1}>Current Plan</h1>
+     <p>No Current Plans</p>
     {currentPlan ? (
     <div>{currentPlan} </div> ) : (
       <Link to="/plan-new"> 
