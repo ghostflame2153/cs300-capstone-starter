@@ -737,7 +737,7 @@ export default function App() {
       name: newPlanInput.name,
       dailyMinutes: Number(newPlanInput.dailyMinutes),
       selectedBookIds: newPlanInput.selectedBookIds,
-      isActive: true,
+      isActive: !hasMainPlan,
     };
      setPlans((prev) => [newPlan, ...prev]);
   }
