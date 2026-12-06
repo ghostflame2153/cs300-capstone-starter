@@ -15,7 +15,6 @@ function RouteManager({ books = [], status = 'success' }) {
       '/plan-new': 'Creating Plan | BookPlanner',
       '/books' : 'Current Books | BookPlanner',
       '/books-new' : 'Adding Book | BookPlanner',
-      '/search' : 'Search | BookPlanner'
     };
 
     let pageTitle = titles[pathname];
