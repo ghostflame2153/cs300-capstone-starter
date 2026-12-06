@@ -363,6 +363,7 @@ function NewPlan({ books = [], status = 'success', onAddPlan }) {
   const [name, setName] = useState('');
   const [days, setDays] = useState('');
   const [selectedBookIds, setSelectedBookIds] = useState([]);
+  const [hideRead, setHideRead] = useState(true);
   const [error, setError] = useState('');
   const navigate = useNavigate();
 
@@ -376,6 +377,9 @@ function NewPlan({ books = [], status = 'success', onAddPlan }) {
     );
     if (error) setError('');
   }
+  const visibleBooks = hideRead
+    ? books.filter((b) => String(b.readState || '').toLowerCase() !== 'read')
+    : books;
 
   const selectedBooks = books.filter((b) =>
     selectedBookIds.includes(b.idNumber)
@@ -441,9 +445,11 @@ function NewPlan({ books = [], status = 'success', onAddPlan }) {
         <h3>Select Books to Include:</h3>
         {books.length === 0 ? (
           <p>No books available. Add some books first!</p>
+        ) : visibleBooks.length ===0 ? (
+          <p>All books are marked as read. Uncheck "Hide Read Books" to view them.</p>
         ) : (
           <ul>
-            {books.map((book) => (
+            {visibleBooks.map((book) => (
               <li key={book.idNumber}>
                 <label>
                   <input
