@@ -101,6 +101,7 @@ function SearchBar({ submittedSearch, onSearch }) {
 
     const newTabUrl = `${window.location.origin}${base}books?${params.toString()}`;
     window.open(newTabUrl, '_blank');
+    setSearch('');
   }
 
   function handleClearSearch() {
