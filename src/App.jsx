@@ -784,6 +784,7 @@ export default function App() {
         ...book,
        idNumber: Number(String(book.id).replace('books-', '')),
        readState: book.readState || 'unread',
+       time: book.time || '20',
         }));
 
         const hasStorage =
