@@ -107,6 +107,13 @@ p {
     padding-right: 2rem;
   }
   .blist {
+    display:grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    overflow-x:auto;
+    padding-left:0;
+    list-style-position: inside;
+
     font-size: 1.5rem;
   }
 }
