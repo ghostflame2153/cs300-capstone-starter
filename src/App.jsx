@@ -739,7 +739,7 @@ function Books ({
           isHidingRead={false}
         />
       ) : (
-        <ul>
+        <ul className="blist">
           {searchBooks.map((book) => (
             <li key={book.idNumber}>
               #{bookId(book)}- "{book.title}" by {book.creator}{' '}
