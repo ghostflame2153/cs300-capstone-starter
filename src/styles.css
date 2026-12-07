@@ -45,7 +45,7 @@ body {
 }
 body li{
     padding: 5px;
-    margin-bottom: 5px;
+    gap: 5px;
 }
 
 #root {
