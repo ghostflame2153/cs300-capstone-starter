@@ -1,7 +1,7 @@
 /* Write your own responsive styles and focus treatment here. */
 
 :root {
-  --bg-color: #ffffff;
+  --bg-color: rgb(118, 184, 214);
   --text-color: #1a1a1a;
   --accent-color: #11cc00;
   --btn-bg: #f0f0f0;
