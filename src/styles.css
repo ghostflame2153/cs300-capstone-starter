@@ -119,6 +119,7 @@ p {
     font-size: 1.5rem;
   }
   .main-plan {
+    padding:10px;
     font-weight: bold;
   background-color: #c638e286;
   border: 2px solid #ad1f6d;
