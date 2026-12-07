@@ -317,7 +317,7 @@ function Plans({ plans, books, onDeletePlan, onSetActivePlan }) {
           No reading plans created yet.
         </p>
       ) : (
-        <ul>
+        <ul className="blist">
           {plans.map((plan) => {
             const planBooks = books.filter((b) =>
               plan.selectedBookIds.includes(b.idNumber)
