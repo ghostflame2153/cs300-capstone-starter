@@ -195,12 +195,11 @@ input:focus-visible {
 body.home {
   background-color: var(--b-color);
 }
-
+body main h1{
+    text-align: center;
+}
 body.home main {
   margin: auto;
   text-align: center;
-   transform: translateY(-2.5rem);
-}
-body main h1{
-    text-align: center;
+   transform: translateY(-5.5rem);
 }
