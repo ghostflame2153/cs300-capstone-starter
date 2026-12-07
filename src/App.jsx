@@ -385,7 +385,7 @@ function NewPlan({ books = [], status = 'success', onAddPlan }) {
     if (error) setError('');
   }
   const visibleBooks = hideRead
-    ? books.filter((b) => String(selectedBook.readState || '').toLowerCase() !== 'read')
+    ? books.filter((b) => String(b.readState || '').toLowerCase() !== 'read')
     : books;
 
   const selectedBooks = books.filter((b) =>
