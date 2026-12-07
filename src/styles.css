@@ -109,11 +109,11 @@ p {
   .blist {
     display:grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
+    gap: 4px;
     overflow-x:auto;
     padding-left:0;
     list-style-position: inside;
-    margin-left:10px;
+    margin-left:15px;
 
     font-size: 1.5rem;
   }
