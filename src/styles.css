@@ -43,6 +43,9 @@ body {
   border-bottom: 6px solid var(--b-color);
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
+body li{
+    padding: 5px;
+}
 
 #root {
   flex: 1;
