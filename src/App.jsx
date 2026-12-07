@@ -337,7 +337,9 @@ function Plans({ plans, books, onDeletePlan, onSetActivePlan }) {
                 : 0;
 
             return (
-              <li key={plan.id} style={{ marginBottom: '16px' }}>
+              <li key={plan.id} 
+              className={plan.isActive ? 'main-plan' : ''} >
+              {/* style={{ marginBottom: '16px' }} */}
                  <strong>{plan.name}</strong> {plan.isActive && '(Main Plan)'}
                 <p>
                   Goal: {plan.dailyMinutes} mins/day | Total Time: {totalMinutes}{' '}

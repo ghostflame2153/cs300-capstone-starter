@@ -1,4 +1,5 @@
 /* Write your own responsive styles and focus treatment here. */
+
 :root {
   --bg-color: #ffffff;
   --text-color: #1a1a1a;
@@ -117,6 +118,13 @@ p {
 
     font-size: 1.5rem;
   }
+  .main-plan {
+    font-weight: bold;
+  background-color: #c638e286;
+  border: 2px solid #ad1f6d;
+}
+
+
 }
 
 /* Wide (1201px+) */
