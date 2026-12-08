@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router';
 
+
+
+//deals with top nav and light/dark toggle. 
 export default function Nav() {
     const { pathname } = useLocation();
     const [darkMode, setDarkMode] = useState(() => {

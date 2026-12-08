@@ -135,6 +135,8 @@ function SearchBar({ submittedSearch: propSearch, onSearch }) {
   );
 }
 
+//Lets you add a new book with a title, author (creator), time, genre, and info!
+//Unfortunately, it just says "error adding new book" unless its time. 
 function AddBook({ onAddBook, onReset }) {
   const [title, setTitle] = useState('');
   const [creator, setCreator] = useState('');
@@ -222,7 +224,8 @@ function AddBook({ onAddBook, onReset }) {
         }}
       />
       <button type="submit">Add New Book</button>{' '}
-      {error && <p style={{ color: 'red' }}>Error adding a new book!</p>}
+      {error && <p style={{ color: 'red' }}>Error adding a new book! </p>}
+     {/*{typeof error === 'string' ? error : error.message}*/}
     </form>
   );
 }
@@ -241,7 +244,7 @@ function EmptyBooks({ onReset, isSearching, isHidingRead }) {
   );
 }
 
-
+//Book Open in New Tab
 function BookFocus({ book, books = [], status = 'success', isFocus = false }) {
   const { id } = useParams();
 
@@ -294,6 +297,8 @@ function BookFocus({ book, books = [], status = 'success', isFocus = false }) {
   );
 }
 
+//Error page!
+
 function NotFound({ message = 'Sorry, that page does not exist.' }) {
   return (
     <section>
@@ -303,6 +308,8 @@ function NotFound({ message = 'Sorry, that page does not exist.' }) {
     </section>
   );
 }
+
+//All about plans plans plans (planpage)
 
 function Plans({ plans, books, onDeletePlan, onSetActivePlan }) {
   return (
@@ -368,6 +375,8 @@ function Plans({ plans, books, onDeletePlan, onSetActivePlan }) {
     </section>
   );
 }
+
+//New Plan! Sets these, hides read books by default, makes sure it has a name and number of days.
 function NewPlan({ books = [], status = 'success', onAddPlan }) {
   const [name, setName] = useState('');
   const [days, setDays] = useState('');
@@ -490,6 +499,8 @@ function NewPlan({ books = [], status = 'success', onAddPlan }) {
   );
 }
 
+//Home Page! Relatively simple page, that also highlights main plan!
+
 function Home ({ currentPlan, books = []}) {
   if (!currentPlan ){
   return (
@@ -539,7 +550,7 @@ function Home ({ currentPlan, books = []}) {
 }
 
 
-
+//AddBook page
 function AddBookPage ({ onAddBook, onReset }) {
   const navigate = useNavigate();
 
@@ -558,7 +569,7 @@ function AddBookPage ({ onAddBook, onReset }) {
 
 }
 
-
+//Books, the main page.
 function Books ({
   books,
   status,
@@ -755,6 +766,7 @@ function Books ({
   );
 }
 
+//My main component
 export default function App() {
   const [books, setBooks] = useState([]);
   const [status, setStatus] = useState('loading');
